@@ -2,10 +2,86 @@
 <html xmlns:th="http://www.thymeleaf.org" lang="ja">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>KintaiHub</title>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <!-- 自分の CSS（static/css/style.css） -->
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <h1>KintaiHub へようこそ！</h1>
-    <p>Spring Boot と Thymeleaf で表示しています。</p>
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-clock-history"></i> KintaiHub
+            </a>
+            <!-- 画面の幅が狭いときに出る、メニューを開くボタン -->
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/attendance">勤怠一覧</a>
+                    <a class="nav-link" href="/attendance/new">勤怠登録</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+
+    <div class="container my-4">
+        <div class="hero text-center">
+            <h1 class="display-5 fw-bold text-primary">KintaiHub</h1>
+            <p class="lead text-muted">シンプルで使いやすい勤怠管理システム</p>
+            <a href="/attendance" class="btn btn-primary btn-lg me-2">
+                勤怠一覧を見る
+            </a>
+            <a href="/attendance/new" class="btn btn-success btn-lg">
+                勤怠を登録する
+            </a>
+        </div>
+
+
+        <div class="row mt-4">
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 shadow-sm p-3 text-center">
+                    <i class="bi bi-pencil-square feature-icon"></i>
+                    <h5 class="mt-2">勤怠登録</h5>
+                    <p class="text-muted">出勤と退勤の時刻を記録します</p>
+                    <a href="/attendance/new" class="btn btn-outline-primary">
+                        登録する
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 shadow-sm p-3 text-center">
+                    <i class="bi bi-list-check feature-icon"></i>
+                    <h5 class="mt-2">勤怠一覧</h5>
+                    <p class="text-muted">これまでの勤怠を確かめます</p>
+                    <a href="/attendance" class="btn btn-outline-primary">
+                        一覧を見る
+                    </a>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card h-100 shadow-sm p-3 text-center">
+                    <i class="bi bi-check2-circle feature-icon"></i>
+                    <h5 class="mt-2">申請と承認</h5>
+                    <p class="text-muted">管理者が、申請中の勤怠を承認します</p>
+                    <a href="/attendance" class="btn btn-outline-primary">
+                        一覧で承認する
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
+    </script>
 </body>
 </html>

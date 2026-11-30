@@ -1,0 +1,14 @@
+/* KintaiHub の画面で使う CSS（Bootstrap に足すもの） */
+
+/* トップページの大きな見出しの欄 */
+.hero {
+    background-color: #e7f1ff;
+    border-radius: 12px;
+    padding: 40px 24px;
+}
+
+/* カードの上の大きなアイコン */
+.feature-icon {
+    font-size: 40px;
+    color: #0d6efd;
+}

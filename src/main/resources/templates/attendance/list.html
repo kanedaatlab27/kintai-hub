@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>勤怠一覧 - KintaiHub</title>
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                <i class="bi bi-clock-history"></i> KintaiHub
+            </a>
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/attendance">勤怠一覧</a>
+                    <a class="nav-link" href="/attendance/new">勤怠登録</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="container my-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="mb-0">勤怠一覧</h2>
+            <a th:href="@{/attendance/new}" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i> 勤怠登録
+            </a>
+        </div>
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>勤怠（社員名 / 勤務日 / 出勤-退勤）</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- 勤怠の数だけ、この tr をくり返す -->
+                <tr th:each="att, stat : ${attendances}">
+                    <td th:text="${stat.count}">1</td>
+                    <td>
+                        <a th:href="@{/attendance/{id}(id=${stat.count})}"
+                           th:text="${att}">山田 太郎 / 2026-11-24 / 09:00-18:00</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
+    </script>
+</body>
+</html>

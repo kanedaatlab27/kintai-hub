@@ -1,54 +1,38 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>勤怠詳細 - KintaiHub</title>
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="/">
-                <i class="bi bi-clock-history"></i> KintaiHub
-            </a>
-            <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#menu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="menu">
-                <div class="navbar-nav ms-auto">
-                    <a class="nav-link" href="/attendance">勤怠一覧</a>
-                    <a class="nav-link" href="/attendance/new">勤怠登録</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-    <div class="container my-4">
+    <div layout:fragment="content">
         <h2 class="mb-3">勤怠詳細</h2>
-        <table class="table table-bordered">
-            <tbody>
-                <tr>
-                    <th class="table-dark" style="width: 200px;">ID</th>
-                    <td th:text="${id}">1</td>
-                </tr>
-                <tr>
-                    <th class="table-dark">勤怠（社員名 / 勤務日 / 出勤-退勤）</th>
-                    <td th:text="${attendance}">山田 太郎 / 2026-11-24 / 09:00-18:00</td>
-                </tr>
-            </tbody>
-        </table>
-        <a th:href="@{/attendance}" class="btn btn-secondary">
-            <i class="bi bi-arrow-left"></i> 一覧に戻る
-        </a>
+        <div class="card p-3 mb-3">
+            <dl class="row mb-0">
+                <dt class="col-sm-3">番号</dt>
+                <dd class="col-sm-9" th:text="${attendance.id}">1</dd>
+                <dt class="col-sm-3">社員名</dt>
+                <dd class="col-sm-9" th:text="${attendance.employeeName}">山田 太郎</dd>
+                <dt class="col-sm-3">勤務日</dt>
+                <dd class="col-sm-9"
+                    th:text="${#temporals.format(attendance.workDate, 'yyyy年M月d日(E)')}">
+                    2026年11月24日(火)
+                </dd>
+                <dt class="col-sm-3">出勤時刻</dt>
+                <dd class="col-sm-9"
+                    th:text="${#temporals.format(attendance.clockIn, 'HH:mm')}">09:00</dd>
+                <dt class="col-sm-3">退勤時刻</dt>
+                <dd class="col-sm-9"
+                    th:text="${#temporals.format(attendance.clockOut, 'HH:mm')}">18:00</dd>
+                <dt class="col-sm-3">状態</dt>
+                <dd class="col-sm-9 mb-0">
+                    <span class="badge fs-6" th:classappend="${attendance.status.badgeClass}"
+                          th:text="${attendance.status.label}">承認済</span>
+                </dd>
+            </dl>
+        </div>
+        <a th:href="@{/attendance}" class="btn btn-secondary">一覧に戻る</a>
     </div>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
-    </script>
 </body>
 </html>

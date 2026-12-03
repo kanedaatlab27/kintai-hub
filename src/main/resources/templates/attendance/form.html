@@ -1,34 +1,12 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ja">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>勤怠登録 - KintaiHub</title>
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css">
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-    <nav class="navbar navbar-expand-md navbar-dark bg-primary">
-        <div class="container">
-            <a class="navbar-brand fw-bold" href="/">
-                <i class="bi bi-clock-history"></i> KintaiHub
-            </a>
-            <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#menu">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="menu">
-                <div class="navbar-nav ms-auto">
-                    <a class="nav-link" href="/attendance">勤怠一覧</a>
-                    <a class="nav-link" href="/attendance/new">勤怠登録</a>
-                </div>
-            </div>
-        </div>
-    </nav>
-    <div class="container my-4">
+    <div layout:fragment="content">
         <h2 class="mb-3">勤怠登録</h2>
         <!-- th:action で送り先を書く（CSRF の合言葉が自動で入る。5.3） -->
         <form th:action="@{/attendance/new}" method="post">
@@ -60,9 +38,5 @@
             </a>
         </form>
     </div>
-
-    <script
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js">
-    </script>
 </body>
 </html>

@@ -1,49 +1,51 @@
 package com.example.kintai_hub.entity;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.temporal.ChronoUnit;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-// 勤怠 1 件分のデータ（09-06 で、データベースのテーブルの 1 行に対応させる）
+// 勤怠 1 件分のデータ（attendances のテーブルの 1 行に対応する）
+@Entity
+@Table(name = "attendances")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Attendance {
 
-    private Long id;                  // 勤怠の番号
-    private String employeeName;      // 社員名
-    private LocalDate workDate;       // 勤務日
-    private LocalTime clockIn;        // 出勤時刻
-    private LocalTime clockOut;       // 退勤時刻
-    private AttendanceStatus status;  // 状態
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY) // 番号は DB が決める
+    private Long id;
+    @Column(nullable = false, length = 50)
+    private String employeeName;     // 社員名
 
-    public Attendance(Long id, String employeeName, LocalDate workDate,
-            LocalTime clockIn, LocalTime clockOut, AttendanceStatus status) {
-        this.id = id;
-        this.employeeName = employeeName;
-        this.workDate = workDate;
-        this.clockIn = clockIn;
-        this.clockOut = clockOut;
-        this.status = status;
-    }
+    @Column(nullable = false)
+    private LocalDate workDate;      // 勤務日
 
-    public Long getId() {
-        return id;
-    }
+    @Column(nullable = false)
+    private LocalTime clockIn;       // 出勤時刻
 
-    public String getEmployeeName() {
-        return employeeName;
-    }
-    public LocalDate getWorkDate() {
-        return workDate;
-    }
+    @Column(nullable = false)
+    private LocalTime clockOut;      // 退勤時刻
 
-    public LocalTime getClockIn() {
-        return clockIn;
-    }
+    @Enumerated(EnumType.STRING)     // PENDING などの名前で保存する
+    @Column(nullable = false, length = 20)
+    private AttendanceStatus status; // 状態
 
-    public LocalTime getClockOut() {
-        return clockOut;
-    }
-
-    public AttendanceStatus getStatus() {
-        return status;
+    // 勤務時間（出勤から退勤まで）を「9:00」の形で返す（09-04 の実践 2）
+    public String getWorkingTime() {
+        long minutes = ChronoUnit.MINUTES.between(clockIn, clockOut);
+        return String.format("%d:%02d", minutes / 60, minutes % 60);
     }
 }
 

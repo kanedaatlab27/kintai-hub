@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="ja">
+<head>
+    <title>勤怠の編集 - KintaiHub</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <h2 class="mb-3">勤怠の編集</h2>
+        <!-- th:object で、Model の attendanceForm とフォームを結びつける -->
+        <form th:action="@{/attendance/{id}/edit(id=${attendanceId})}"
+              th:object="${attendanceForm}" method="post">
+            <div class="mb-3">
+                <label for="employeeName" class="form-label">社員名</label>
+                <input type="text" th:field="*{employeeName}"
+                       class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback"
+                     th:if="${#fields.hasErrors('employeeName')}"
+                     th:errors="*{employeeName}">エラーの文</div>
+            </div>
+            <div class="mb-3">
+                <label for="workDate" class="form-label">勤務日</label>
+                <input type="date" th:field="*{workDate}"
+                       class="form-control" th:errorclass="is-invalid">
+                <div class="invalid-feedback"
+                     th:if="${#fields.hasErrors('workDate')}"
+                     th:errors="*{workDate}">エラーの文</div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label for="clockIn" class="form-label">出勤時刻</label>
+                    <input type="time" th:field="*{clockIn}"
+                           class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('clockIn')}"
+                         th:errors="*{clockIn}">エラーの文</div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label for="clockOut" class="form-label">退勤時刻</label>
+                    <input type="time" th:field="*{clockOut}"
+                           class="form-control" th:errorclass="is-invalid">
+                    <div class="invalid-feedback"
+                         th:if="${#fields.hasErrors('clockOut')}"
+                         th:errors="*{clockOut}">エラーの文</div>
+                    <!-- 時刻の順番エラー（プロパティ名は is を除いた timeOrderValid） -->
+                    <div class="invalid-feedback d-block"
+                         th:if="${#fields.hasErrors('timeOrderValid')}"
+                         th:errors="*{timeOrderValid}">エラーの文</div>
+
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">更新する</button>
+            <a th:href="@{/attendance/{id}(id=${attendanceId})}"
+               class="btn btn-secondary ms-2">キャンセル</a>
+        </form>
+    </div>
+
+</body>
+</html>

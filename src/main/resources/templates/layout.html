@@ -30,8 +30,17 @@
         </div>
     </nav>
     <main class="container my-4">
+        <!-- 操作の後のお知らせ（フラッシュ。09-05） -->
+        <div class="alert alert-success alert-dismissible fade show"
+             th:if="${successMessage}">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            <span th:text="${successMessage}">登録しました</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                    aria-label="閉じる"></button>
+        </div>
         <div layout:fragment="content"></div> <!-- 各ページの中身が入る -->
     </main>
+
     <footer class="border-top py-3 text-center text-muted small">
         © 2026 KintaiHub
     </footer>

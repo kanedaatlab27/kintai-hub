@@ -32,7 +32,19 @@
                 </dd>
             </dl>
         </div>
-        <a th:href="@{/attendance}" class="btn btn-secondary">一覧に戻る</a>
+        <div class="d-flex gap-2">
+            <a th:href="@{/attendance}" class="btn btn-secondary">一覧に戻る</a>
+            <a th:href="@{/attendance/{id}/edit(id=${attendance.id})}"
+               class="btn btn-primary"><i class="bi bi-pencil"></i> 編集</a>
+            <!-- 削除は、フォームの POST で送る -->
+            <form th:action="@{/attendance/{id}/delete(id=${attendance.id})}"
+                  method="post"
+                  onsubmit="return confirm('この勤怠を削除しますか？');">
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> 削除
+                </button>
+            </form>
+        </div>
     </div>
 </body>
 </html>

@@ -7,6 +7,8 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -26,8 +28,10 @@ public class Attendance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY) // 番号は DB が決める
     private Long id;
-    @Column(nullable = false, length = 50)
-    private String employeeName;     // 社員名
+
+    @ManyToOne                       // 多くの勤怠が、1 人のユーザーを指す
+    @JoinColumn(name = "user_id", nullable = false) // 外部キーの列
+    private User user;               // だれの勤怠か
 
     @Column(nullable = false)
     private LocalDate workDate;      // 勤務日
@@ -53,4 +57,3 @@ public class Attendance {
         return status == AttendanceStatus.PENDING;
     }
 }
-

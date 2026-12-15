@@ -2,9 +2,12 @@ package com.example.kintai_hub.service;
 
 import com.example.kintai_hub.entity.Attendance;
 import com.example.kintai_hub.entity.AttendanceStatus;
+import com.example.kintai_hub.entity.User;
 import com.example.kintai_hub.exception.AttendanceNotFoundException;
 import com.example.kintai_hub.form.AttendanceForm;
 import com.example.kintai_hub.repository.AttendanceRepository;
+import com.example.kintai_hub.repository.UserRepository;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class AttendanceService {
 
     private final AttendanceRepository attendanceRepository;
+    private final UserRepository userRepository; // ログイン中のユーザーを探す
 
     // 勤務日の新しい順で、全部取る
     @Transactional(readOnly = true)
@@ -30,11 +34,11 @@ public class AttendanceService {
         return attendanceRepository.countByStatus(status);
     }
 
-    // 社員の、指定した月の勤怠の日数（1 日に 1 件なので、件数が日数になる）
+    // ユーザーの、指定した月の勤怠の日数（1 日に 1 件なので、件数が日数）
     @Transactional(readOnly = true)
-    public long countDaysInMonth(String employeeName, YearMonth month) {
-        return attendanceRepository.countByEmployeeNameAndWorkDateBetween(
-                employeeName, month.atDay(1), month.atEndOfMonth());
+    public long countDaysInMonth(User user, YearMonth month) {
+        return attendanceRepository.countByUserAndWorkDateBetween(
+                user, month.atDay(1), month.atEndOfMonth());
     }
 
     // id で勤怠を探す。見つからなければ例外を投げ、画面は 404 になる
@@ -44,36 +48,49 @@ public class AttendanceService {
                 .orElseThrow(() -> new AttendanceNotFoundException(id));
     }
 
-    // 勤怠を登録する（登録した勤怠は、必ず申請中から始まる）
+    // 勤怠を登録する（ログイン中のユーザーの勤怠として、申請中で始まる）
     @Transactional
-    public Attendance register(AttendanceForm form) {
-        // 業務の決まり：同じ社員の、同じ日の勤怠は 1 件だけ
-        if (attendanceRepository.existsByEmployeeNameAndWorkDate(
-                form.getEmployeeName(), form.getWorkDate())) {
-            throw new IllegalStateException(form.getEmployeeName() + "さんの "
-                    + form.getWorkDate() + " の勤怠は、もう登録されています");
+    public Attendance register(AttendanceForm form, String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "ユーザーが見つかりません：" + username));
+        // 業務の決まり：同じユーザーの、同じ日の勤怠は 1 件だけ
+        if (attendanceRepository.existsByUserAndWorkDate(
+                user, form.getWorkDate())) {
+            throw duplicateError(user, form.getWorkDate());
         }
         Attendance attendance = new Attendance();
+        attendance.setUser(user); // だれの勤怠かは、ログインで決まる
         copyForm(form, attendance);
         attendance.setStatus(AttendanceStatus.PENDING);
         return attendanceRepository.save(attendance); // INSERT される
     }
 
-    // フォームの値で勤怠を更新する（状態は申請中に戻す）
+    // 勤怠を更新する（直した勤怠は、申請中に戻して承認し直す）
     @Transactional
     public Attendance update(Long id, AttendanceForm form) {
-        Attendance attendance = findById(id);
-        copyForm(form, attendance);
+        Attendance attendance = findById(id); // ない id なら 404
+        // 自分の行を除いて、同じユーザー・同じ日の勤怠があるか
+        if (attendanceRepository.existsByUserAndWorkDateAndIdNot(
+                attendance.getUser(), form.getWorkDate(), id)) {
+            throw duplicateError(attendance.getUser(), form.getWorkDate());
+        }
+        copyForm(form, attendance); // だれの勤怠か（user）は変えない
         attendance.setStatus(AttendanceStatus.PENDING);
-        return attendanceRepository.save(attendance);
+        return attendanceRepository.save(attendance); // UPDATE される
     }
 
-    // Form の値を Entity に詰め替える
+    // Form の値を Entity に詰め替える（user は変えない）
     private void copyForm(AttendanceForm form, Attendance attendance) {
-        attendance.setEmployeeName(form.getEmployeeName());
         attendance.setWorkDate(form.getWorkDate());
         attendance.setClockIn(form.getClockIn());
         attendance.setClockOut(form.getClockOut());
+    }
+
+    // 同じユーザー・同じ日の重複エラー
+    private IllegalStateException duplicateError(User user, LocalDate workDate) {
+        return new IllegalStateException(user.getDisplayName() + "さんの "
+                + workDate + " の勤怠は、もう登録されています");
     }
 
     // 承認する（申請中の勤怠だけ。ほかの状態なら例外を投げる）

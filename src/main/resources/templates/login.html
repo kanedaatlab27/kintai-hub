@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}" lang="ja">
+<head>
+    <title>ログイン - KintaiHub</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="card shadow-sm p-4">
+                    <h2 class="h4 text-center mb-4">ログイン</h2>
+                    <div class="alert alert-danger" th:if="${param.error}">
+                        ログイン ID またはパスワードが違います
+                    </div>
+                    <div class="alert alert-success" th:if="${param.logout}">
+                        ログアウトしました
+                    </div>
+                    <form th:action="@{/login}" method="post">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">ログイン ID</label>
+                            <input type="text" id="username" name="username"
+                                   class="form-control" required autofocus>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="form-label">パスワード</label>
+                            <input type="password" id="password" name="password"
+                                   class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            ログイン
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

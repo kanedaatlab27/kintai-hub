@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout}" lang="ja">
 <head>
@@ -13,7 +14,7 @@
                 <dt class="col-sm-3">番号</dt>
                 <dd class="col-sm-9" th:text="${attendance.id}">1</dd>
                 <dt class="col-sm-3">社員名</dt>
-                <dd class="col-sm-9" th:text="${attendance.employeeName}">山田 太郎</dd>
+                <dd class="col-sm-9" th:text="${attendance.user.displayName}">山田 太郎</dd>
                 <dt class="col-sm-3">勤務日</dt>
                 <dd class="col-sm-9"
                     th:text="${#temporals.format(attendance.workDate, 'yyyy年M月d日(E)')}">
@@ -46,8 +47,8 @@
                     <i class="bi bi-trash"></i> 削除
                 </button>
             </form>
-            <!-- 承認は、申請中のときだけ出す（09-08 で管理者だけにする） -->
-            <form th:if="${attendance.pending}"
+            <!-- 承認は、申請中のときに、管理者にだけ出す -->
+            <form th:if="${attendance.pending}" sec:authorize="hasRole('ADMIN')"
                   th:action="@{/attendance/{id}/approve(id=${attendance.id})}"
                   method="post" class="ms-auto">
                 <button type="submit" class="btn btn-success">

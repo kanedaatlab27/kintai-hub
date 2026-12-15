@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" lang="ja">
 <head>
     <meta charset="UTF-8">
@@ -17,14 +18,28 @@
             <a class="navbar-brand fw-bold" th:href="@{/}">
                 <i class="bi bi-clock-history"></i> KintaiHub
             </a>
+            <!-- メニューは、ログインしているときだけ出す -->
             <button class="navbar-toggler" type="button"
-                    data-bs-toggle="collapse" data-bs-target="#menu">
+                    data-bs-toggle="collapse" data-bs-target="#menu"
+                    sec:authorize="isAuthenticated()">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            <div class="collapse navbar-collapse" id="menu">
-                <div class="navbar-nav ms-auto">
+            <div class="collapse navbar-collapse" id="menu"
+                 sec:authorize="isAuthenticated()">
+                <div class="navbar-nav ms-auto align-items-md-center">
                     <a class="nav-link" th:href="@{/attendance}">勤怠一覧</a>
                     <a class="nav-link" th:href="@{/attendance/new}">勤怠登録</a>
+                    <!-- ログイン中のユーザーのログイン ID -->
+                    <span class="navbar-text text-white ms-md-3">
+                        <i class="bi bi-person-circle"></i>
+                        <span sec:authentication="name">yamada</span>
+                    </span>
+                    <!-- ログアウトは POST で送る（CSRF のトークンが入る） -->
+                    <form th:action="@{/logout}" method="post" class="ms-md-3">
+                        <button type="submit" class="btn btn-sm btn-outline-light">
+                            ログアウト
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

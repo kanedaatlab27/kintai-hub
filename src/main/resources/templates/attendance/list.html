@@ -39,10 +39,7 @@
                 <!-- 勤怠の数だけ、この tr をくり返す -->
                 <tr th:each="att : ${attendances}">
                     <td th:text="${att.id}">1</td>
-                    <td>
-                        <a th:href="@{/attendance/{id}(id=${att.id})}"
-                           th:text="${att.employeeName}">山田 太郎</a>
-                    </td>
+                    <td th:text="${att.user.displayName}">山田 太郎</td>
                     <td th:text="${att.workDate}">2026-11-24</td>
                     <td th:text="${att.clockIn}">09:00</td>
                     <td th:text="${att.clockOut}">18:00</td>

@@ -7,6 +7,8 @@ import com.example.kintai_hub.service.AttendanceService;
 import jakarta.validation.Valid;
 import java.time.YearMonth;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -42,7 +44,7 @@ public class AttendanceController {
         Attendance attendance = attendanceService.findById(id);
         model.addAttribute("attendance", attendance);
         model.addAttribute("monthDays", attendanceService.countDaysInMonth(
-                attendance.getEmployeeName(),
+                attendance.getUser(),
                 YearMonth.from(attendance.getWorkDate())));
         return "attendance/detail";
     }
@@ -59,7 +61,6 @@ public class AttendanceController {
         Attendance attendance = attendanceService.findById(id);
         // Entity から Form に詰め替える（入力欄に今の値が入る）
         AttendanceForm form = new AttendanceForm();
-        form.setEmployeeName(attendance.getEmployeeName());
         form.setWorkDate(attendance.getWorkDate());
         form.setClockIn(attendance.getClockIn());
         form.setClockOut(attendance.getClockOut());
@@ -77,9 +78,16 @@ public class AttendanceController {
             model.addAttribute("attendanceId", id); // 送り先の URL に使う
             return "attendance/edit";
         }
-        attendanceService.update(id, form); // ない id なら 404
-        ra.addFlashAttribute("successMessage",
-                "勤怠を更新しました（" + form.getEmployeeName() + "）");
+        try {
+            Attendance attendance = attendanceService.update(id, form);
+            ra.addFlashAttribute("successMessage",
+                    "勤怠を更新しました（"
+                            + attendance.getUser().getDisplayName() + "）");
+        } catch (IllegalStateException e) {
+            result.rejectValue("workDate", "duplicate", e.getMessage());
+            model.addAttribute("attendanceId", id);
+            return "attendance/edit";
+        }
         return "redirect:/attendance/" + id; // 更新したら、詳細へ
     }
 
@@ -88,7 +96,8 @@ public class AttendanceController {
     public String delete(@PathVariable Long id, RedirectAttributes ra) {
         Attendance attendance = attendanceService.delete(id); // 消した勤怠
         ra.addFlashAttribute("successMessage",
-                "勤怠を削除しました（" + attendance.getEmployeeName() + "）");
+                "勤怠を削除しました（"
+                        + attendance.getUser().getDisplayName() + "）");
         return "redirect:/attendance";
     }
 
@@ -98,7 +107,7 @@ public class AttendanceController {
         try {
             Attendance attendance = attendanceService.approve(id);
             ra.addFlashAttribute("successMessage", "勤怠を承認しました（"
-                    + attendance.getEmployeeName() + "）");
+                    + attendance.getUser().getDisplayName() + "）");
         } catch (IllegalStateException e) {
             // 申請中でなかったとき：Service の例外の文を、そのまま画面に出す
             ra.addFlashAttribute("errorMessage", e.getMessage());
@@ -106,23 +115,27 @@ public class AttendanceController {
         return "redirect:/attendance/" + id; // どちらも詳細へ戻る
     }
 
-    // POST /attendance/new → 入力をチェックして、登録する
+    // POST /attendance/new → チェックして、ログイン中のユーザーで登録する
     @PostMapping("/new")
     public String save(
             @Valid @ModelAttribute("attendanceForm") AttendanceForm form,
-            BindingResult result, RedirectAttributes ra) {
+            BindingResult result,
+            @AuthenticationPrincipal UserDetails loginUser,
+            RedirectAttributes ra) {
         if (result.hasErrors()) {
             return "attendance/form"; // フォームをもう一度表示する
         }
         try {
-            attendanceService.register(form); // 詰め替えと保存は Service
+            Attendance attendance =
+                    attendanceService.register(form, loginUser.getUsername());
+            ra.addFlashAttribute("successMessage",
+                    "勤怠を登録しました（"
+                            + attendance.getUser().getDisplayName() + "）");
         } catch (IllegalStateException e) {
             // 業務の決まりに合わないとき：勤務日の欄に、例外の文を出す
             result.rejectValue("workDate", "duplicate", e.getMessage());
             return "attendance/form";
         }
-        ra.addFlashAttribute("successMessage",
-                "勤怠を登録しました（" + form.getEmployeeName() + "）");
         return "redirect:/attendance"; // 登録したら、一覧へリダイレクトする
     }
 }

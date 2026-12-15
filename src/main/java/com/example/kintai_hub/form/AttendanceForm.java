@@ -1,19 +1,13 @@
 package com.example.kintai_hub.form;
 
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import org.springframework.format.annotation.DateTimeFormat;
 
 // 勤怠登録のフォームの値を受け取るクラス（チェックのルールも書く）
 public class AttendanceForm {
-
-    @NotBlank(message = "社員名を入力してください")
-    @Size(max = 50, message = "社員名は 50 文字以内で入力してください")
-    private String employeeName;
 
     @NotNull(message = "勤務日を入力してください")
     @DateTimeFormat(pattern = "yyyy-MM-dd") // input type="date" が送る形
@@ -26,14 +20,6 @@ public class AttendanceForm {
     @NotNull(message = "退勤時刻を入力してください")
     @DateTimeFormat(pattern = "HH:mm")
     private LocalTime clockOut;
-
-    public String getEmployeeName() {
-        return employeeName;
-    }
-
-    public void setEmployeeName(String employeeName) {
-        this.employeeName = employeeName;
-    }
 
     public LocalDate getWorkDate() {
         return workDate;

@@ -12,14 +12,6 @@
         <form th:action="@{/attendance/new}" th:object="${attendanceForm}"
               method="post">
             <div class="mb-3">
-                <label for="employeeName" class="form-label">社員名</label>
-                <input type="text" th:field="*{employeeName}"
-                       class="form-control" th:errorclass="is-invalid">
-                <div class="invalid-feedback"
-                     th:if="${#fields.hasErrors('employeeName')}"
-                     th:errors="*{employeeName}">エラーの文</div>
-            </div>
-            <div class="mb-3">
                 <label for="workDate" class="form-label">勤務日</label>
                 <input type="date" th:field="*{workDate}"
                        class="form-control" th:errorclass="is-invalid">

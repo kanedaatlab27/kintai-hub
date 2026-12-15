@@ -3,11 +3,10 @@ package com.example.kintai_hub.controller;
 import com.example.kintai_hub.entity.Attendance;
 import com.example.kintai_hub.entity.AttendanceStatus;
 import com.example.kintai_hub.form.AttendanceForm;
+import com.example.kintai_hub.service.AttendanceService;
 import jakarta.validation.Valid;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.YearMonth;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -17,36 +16,36 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import com.example.kintai_hub.exception.AttendanceNotFoundException;
-import com.example.kintai_hub.repository.AttendanceRepository;
-import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequestMapping("/attendance") // URL はすべて /attendance で始まる
 @RequiredArgsConstructor // final のフィールドを受け取るコンストラクタを作る
 public class AttendanceController {
 
-    // データベースの操作（Spring Boot が、起動のときに渡す）
-    private final AttendanceRepository attendanceRepository;
-
+    // 勤怠の業務の処理（Repository ではなく、Service を受け取る）
+    private final AttendanceService attendanceService;
 
     // GET /attendance → 一覧
     @GetMapping
     public String list(Model model) {
-        model.addAttribute("attendances",
-                attendanceRepository.findAllByOrderByWorkDateDesc());
+        model.addAttribute("attendances", attendanceService.findAll());
         model.addAttribute("pendingCount",
-                attendanceRepository.countByStatus(AttendanceStatus.PENDING));
+                attendanceService.countByStatus(AttendanceStatus.PENDING));
+        model.addAttribute("approvedCount",
+                attendanceService.countByStatus(AttendanceStatus.APPROVED));
         return "attendance/list";
     }
 
-    // GET /attendance/{id} → 詳細
+    // GET /attendance/{id} → 詳細（同じ月の勤怠の日数も出す）
     @GetMapping("/{id}")
     public String detail(@PathVariable Long id, Model model) {
-        model.addAttribute("attendance", findAttendance(id));
+        Attendance attendance = attendanceService.findById(id);
+        model.addAttribute("attendance", attendance);
+        model.addAttribute("monthDays", attendanceService.countDaysInMonth(
+                attendance.getEmployeeName(),
+                YearMonth.from(attendance.getWorkDate())));
         return "attendance/detail";
     }
-
 
     // GET /attendance/new → 登録のフォームを表示する
     @GetMapping("/new")
@@ -57,7 +56,7 @@ public class AttendanceController {
     // GET /attendance/{id}/edit → 編集のフォーム（今の値を入れて表示する）
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable Long id, Model model) {
-        Attendance attendance = findAttendance(id);
+        Attendance attendance = attendanceService.findById(id);
         // Entity から Form に詰め替える（入力欄に今の値が入る）
         AttendanceForm form = new AttendanceForm();
         form.setEmployeeName(attendance.getEmployeeName());
@@ -74,17 +73,11 @@ public class AttendanceController {
     public String update(@PathVariable Long id,
             @Valid @ModelAttribute("attendanceForm") AttendanceForm form,
             BindingResult result, Model model, RedirectAttributes ra) {
-        Attendance attendance = findAttendance(id); // ない id なら 404
         if (result.hasErrors()) {
             model.addAttribute("attendanceId", id); // 送り先の URL に使う
             return "attendance/edit";
         }
-        attendance.setEmployeeName(form.getEmployeeName());
-        attendance.setWorkDate(form.getWorkDate());
-        attendance.setClockIn(form.getClockIn());
-        attendance.setClockOut(form.getClockOut());
-        attendance.setStatus(AttendanceStatus.PENDING); // 申請中に戻す
-        attendanceRepository.save(attendance); // id があるので UPDATE される
+        attendanceService.update(id, form); // ない id なら 404
         ra.addFlashAttribute("successMessage",
                 "勤怠を更新しました（" + form.getEmployeeName() + "）");
         return "redirect:/attendance/" + id; // 更新したら、詳細へ
@@ -93,11 +86,24 @@ public class AttendanceController {
     // POST /attendance/{id}/delete → 削除する
     @PostMapping("/{id}/delete")
     public String delete(@PathVariable Long id, RedirectAttributes ra) {
-        Attendance attendance = findAttendance(id); // ない id なら 404
-        attendanceRepository.delete(attendance); // DELETE される
+        Attendance attendance = attendanceService.delete(id); // 消した勤怠
         ra.addFlashAttribute("successMessage",
                 "勤怠を削除しました（" + attendance.getEmployeeName() + "）");
         return "redirect:/attendance";
+    }
+
+    // POST /attendance/{id}/approve → 承認する
+    @PostMapping("/{id}/approve")
+    public String approve(@PathVariable Long id, RedirectAttributes ra) {
+        try {
+            Attendance attendance = attendanceService.approve(id);
+            ra.addFlashAttribute("successMessage", "勤怠を承認しました（"
+                    + attendance.getEmployeeName() + "）");
+        } catch (IllegalStateException e) {
+            // 申請中でなかったとき：Service の例外の文を、そのまま画面に出す
+            ra.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/attendance/" + id; // どちらも詳細へ戻る
     }
 
     // POST /attendance/new → 入力をチェックして、登録する
@@ -108,24 +114,15 @@ public class AttendanceController {
         if (result.hasErrors()) {
             return "attendance/form"; // フォームをもう一度表示する
         }
-        // Form から Entity に詰め替える（id はデータベースが決める）
-        Attendance attendance = new Attendance();
-        attendance.setEmployeeName(form.getEmployeeName());
-        attendance.setWorkDate(form.getWorkDate());
-        attendance.setClockIn(form.getClockIn());
-        attendance.setClockOut(form.getClockOut());
-        attendance.setStatus(AttendanceStatus.PENDING);
-        attendanceRepository.save(attendance); // INSERT される
+        try {
+            attendanceService.register(form); // 詰め替えと保存は Service
+        } catch (IllegalStateException e) {
+            // 業務の決まりに合わないとき：勤務日の欄に、例外の文を出す
+            result.rejectValue("workDate", "duplicate", e.getMessage());
+            return "attendance/form";
+        }
         ra.addFlashAttribute("successMessage",
                 "勤怠を登録しました（" + form.getEmployeeName() + "）");
         return "redirect:/attendance"; // 登録したら、一覧へリダイレクトする
     }
-     // id で勤怠を探す。見つからなければ例外を投げ、画面は 404 になる
-     private Attendance findAttendance(Long id) {
-        return attendanceRepository.findById(id)
-                .orElseThrow(() -> new AttendanceNotFoundException(id));
-    }
-
-
 }
-

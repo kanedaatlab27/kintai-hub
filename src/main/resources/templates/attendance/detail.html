@@ -19,6 +19,8 @@
                     th:text="${#temporals.format(attendance.workDate, 'yyyy年M月d日(E)')}">
                     2026年11月24日(火)
                 </dd>
+                <dt class="col-sm-3">この月の勤怠</dt>
+                <dd class="col-sm-9"><span th:text="${monthDays}">1</span> 日</dd>
                 <dt class="col-sm-3">出勤時刻</dt>
                 <dd class="col-sm-9"
                     th:text="${#temporals.format(attendance.clockIn, 'HH:mm')}">09:00</dd>
@@ -42,6 +44,14 @@
                   onsubmit="return confirm('この勤怠を削除しますか？');">
                 <button type="submit" class="btn btn-danger">
                     <i class="bi bi-trash"></i> 削除
+                </button>
+            </form>
+            <!-- 承認は、申請中のときだけ出す（09-08 で管理者だけにする） -->
+            <form th:if="${attendance.pending}"
+                  th:action="@{/attendance/{id}/approve(id=${attendance.id})}"
+                  method="post" class="ms-auto">
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg"></i> 承認
                 </button>
             </form>
         </div>

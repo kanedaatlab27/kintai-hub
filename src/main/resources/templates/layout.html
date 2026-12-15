@@ -38,6 +38,14 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert"
                     aria-label="閉じる"></button>
         </div>
+        <!-- 業務のエラーのお知らせ（フラッシュ） -->
+        <div class="alert alert-danger alert-dismissible fade show"
+             th:if="${errorMessage}">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+            <span th:text="${errorMessage}">エラーの文</span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"
+                    aria-label="閉じる"></button>
+        </div>
         <div layout:fragment="content"></div> <!-- 各ページの中身が入る -->
     </main>
 

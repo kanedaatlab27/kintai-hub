@@ -47,5 +47,10 @@ public class Attendance {
         long minutes = ChronoUnit.MINUTES.between(clockIn, clockOut);
         return String.format("%d:%02d", minutes / 60, minutes % 60);
     }
+
+    // 申請中かどうか（承認できるかの判断と、ボタンの表示に使う）
+    public boolean isPending() {
+        return status == AttendanceStatus.PENDING;
+    }
 }
 
